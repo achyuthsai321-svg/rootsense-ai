@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rootsense
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rootsense
+  template:
+    metadata:
+      labels:
+        app: rootsense
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: rootsense:0.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8011
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "2", memory: "2Gi"}
+          readinessProbe:
+            tcpSocket:
+              port: 8011
+            periodSeconds: 5
+          volumeMounts:
+            - name: reports
+              mountPath: /data
+      volumes:
+        - name: reports
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rootsense
+spec:
+  type: ClusterIP
+  selector:
+    app: rootsense
+  ports:
+    - port: 8011
+      targetPort: 8011

@@ -1,0 +1,904 @@
+{
+  "intact": {
+    "top1": 71,
+    "top3": 71,
+    "uncertain": 27,
+    "no_alert": 2,
+    "guidance": 31,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      }
+    ]
+  },
+  "no_logs": {
+    "top1": 70,
+    "top3": 71,
+    "uncertain": 28,
+    "no_alert": 2,
+    "guidance": 0,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20050,
+        "target": "cart",
+        "shortlist": [
+          "store",
+          "cart",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      }
+    ]
+  },
+  "no_edges": {
+    "top1": 71,
+    "top3": 71,
+    "uncertain": 27,
+    "no_alert": 2,
+    "guidance": 31,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      }
+    ]
+  },
+  "no_pressure": {
+    "top1": 71,
+    "top3": 71,
+    "uncertain": 27,
+    "no_alert": 2,
+    "guidance": 31,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      }
+    ]
+  },
+  "sparse": {
+    "top1": 70,
+    "top3": 71,
+    "uncertain": 70,
+    "no_alert": 2,
+    "guidance": 0,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": []
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20050,
+        "target": "cart",
+        "shortlist": [
+          "store",
+          "cart",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "web",
+          "edge"
+        ]
+      }
+    ]
+  },
+  "sparse_with_decoy": {
+    "top1": 26,
+    "top3": 71,
+    "uncertain": 78,
+    "no_alert": 0,
+    "guidance": 0,
+    "wrong_service_guidance": 0,
+    "misses": [
+      {
+        "seed": 20000,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20001,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20002,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20003,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20004,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "web",
+          "auth"
+        ]
+      },
+      {
+        "seed": 20008,
+        "target": "edge",
+        "shortlist": [
+          "search"
+        ]
+      },
+      {
+        "seed": 20009,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20010,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20011,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20012,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "web"
+        ]
+      },
+      {
+        "seed": 20013,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20016,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20017,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20018,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20019,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20020,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20024,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20025,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20026,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20027,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20028,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "web"
+        ]
+      },
+      {
+        "seed": 20032,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20033,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20034,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20035,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20036,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20037,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20040,
+        "target": "edge",
+        "shortlist": [
+          "search"
+        ]
+      },
+      {
+        "seed": 20041,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20042,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20043,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "edge",
+          "search"
+        ]
+      },
+      {
+        "seed": 20044,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "web"
+        ]
+      },
+      {
+        "seed": 20045,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20048,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20049,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20050,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "store",
+          "cart"
+        ]
+      },
+      {
+        "seed": 20051,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20052,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20056,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20057,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20058,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20059,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20060,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "auth",
+          "web"
+        ]
+      },
+      {
+        "seed": 20061,
+        "target": "queue",
+        "shortlist": [
+          "cart",
+          "edge",
+          "web"
+        ]
+      },
+      {
+        "seed": 20064,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20065,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20066,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20067,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20068,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20072,
+        "target": "edge",
+        "shortlist": [
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20073,
+        "target": "web",
+        "shortlist": [
+          "auth",
+          "web",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20074,
+        "target": "cart",
+        "shortlist": [
+          "queue",
+          "cart",
+          "web"
+        ]
+      },
+      {
+        "seed": 20075,
+        "target": "search",
+        "shortlist": [
+          "store",
+          "search",
+          "edge"
+        ]
+      },
+      {
+        "seed": 20076,
+        "target": "auth",
+        "shortlist": [
+          "cache",
+          "web",
+          "auth"
+        ]
+      }
+    ]
+  }
+}

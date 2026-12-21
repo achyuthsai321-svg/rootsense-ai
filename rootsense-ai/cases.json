@@ -1,0 +1,7 @@
+[
+ ["KB-01","pool acquire timeout connection exhausted","Check connection usage and pool limits. Compare the previous pool configuration before reverting."],
+ ["KB-02","worker exited unexpectedly crash restart","Inspect the worker exit code and compare the last healthy build."],
+ ["KB-03","disk queue saturated slow write storage","Check disk latency and queue depth before shifting writes."],
+ ["KB-04","upstream timeout dependency unavailable","Follow failed spans to the dependency before changing the caller."],
+ ["KB-05","capacity unavailable request rejected","Check the request limit and restore the last healthy capacity in the lab."]
+]

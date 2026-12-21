@@ -1,0 +1,9 @@
+services:
+  rootsense:
+    build: .
+    ports:
+      - "127.0.0.1:8011:8011"
+    volumes:
+      - incidents:/data
+volumes:
+  incidents:

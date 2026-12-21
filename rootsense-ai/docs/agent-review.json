@@ -1,0 +1,82 @@
+[
+  {
+    "analyst": {
+      "classification": "local resource fault",
+      "tool": "metrics",
+      "input_tokens": 55
+    },
+    "auditor": {
+      "decision": "corroborated",
+      "citation": {
+        "service": "ledger",
+        "tool": "metrics",
+        "value": {
+          "latency": 850.0,
+          "errors": 24.82,
+          "pressure": 94.0,
+          "affected callers": 4,
+          "failed children": 0,
+          "incoming failures": 9,
+          "outgoing failures": 0,
+          "local log": 1,
+          "recent change": 1,
+          "persistence": 5,
+          "onset lead": 0
+        }
+      },
+      "input_tokens": 162
+    },
+    "output_tokens": 2
+  },
+  {
+    "analyst": {
+      "classification": "dependency symptom",
+      "tool": "traces",
+      "input_tokens": 55
+    },
+    "auditor": {
+      "decision": "inconclusive",
+      "citation": {
+        "service": "payment",
+        "tool": "traces",
+        "value": [
+          [
+            "checkout",
+            "payment"
+          ]
+        ]
+      },
+      "input_tokens": 81
+    },
+    "output_tokens": 2
+  },
+  {
+    "analyst": {
+      "classification": "local resource fault",
+      "tool": "metrics",
+      "input_tokens": 55
+    },
+    "auditor": {
+      "decision": "corroborated",
+      "citation": {
+        "service": "stock",
+        "tool": "metrics",
+        "value": {
+          "latency": 687.0,
+          "errors": 21.25,
+          "pressure": 99.0,
+          "affected callers": 4,
+          "failed children": 0,
+          "incoming failures": 4,
+          "outgoing failures": 0,
+          "local log": 1,
+          "recent change": 1,
+          "persistence": 5,
+          "onset lead": 0
+        }
+      },
+      "input_tokens": 162
+    },
+    "output_tokens": 2
+  }
+]

@@ -1,0 +1,13 @@
+.git
+.venv
+*.db*
+__pycache__
+.env*
+docs
+examples
+console
+mlruns
+mlartifacts
+data
+models
+ops

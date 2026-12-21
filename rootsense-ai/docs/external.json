@@ -1,0 +1,233 @@
+{
+  "dataset": "RCAEval RE1-OB repetition 1",
+  "cases": 25,
+  "top1": 19,
+  "top3": 24,
+  "results": [
+    {
+      "case": "re1ob_adservice_cpu_1",
+      "target": "adservice",
+      "top3": [
+        "adservice",
+        "cartservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_adservice_delay_1",
+      "target": "adservice",
+      "top3": [
+        "adservice",
+        "checkoutservice",
+        "main"
+      ]
+    },
+    {
+      "case": "re1ob_adservice_disk_1",
+      "target": "adservice",
+      "top3": [
+        "adservice",
+        "emailservice",
+        "paymentservice"
+      ]
+    },
+    {
+      "case": "re1ob_adservice_loss_1",
+      "target": "adservice",
+      "top3": [
+        "adservice",
+        "checkoutservice",
+        "cartservice"
+      ]
+    },
+    {
+      "case": "re1ob_adservice_mem_1",
+      "target": "adservice",
+      "top3": [
+        "paymentservice",
+        "adservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_cartservice_cpu_1",
+      "target": "cartservice",
+      "top3": [
+        "checkoutservice",
+        "cartservice",
+        "productcatalogservice"
+      ]
+    },
+    {
+      "case": "re1ob_cartservice_delay_1",
+      "target": "cartservice",
+      "top3": [
+        "cartservice",
+        "checkoutservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_cartservice_disk_1",
+      "target": "cartservice",
+      "top3": [
+        "cartservice",
+        "paymentservice",
+        "checkoutservice"
+      ]
+    },
+    {
+      "case": "re1ob_cartservice_loss_1",
+      "target": "cartservice",
+      "top3": [
+        "cartservice",
+        "checkoutservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_cartservice_mem_1",
+      "target": "cartservice",
+      "top3": [
+        "cartservice",
+        "productcatalogservice",
+        "currencyservice"
+      ]
+    },
+    {
+      "case": "re1ob_checkoutservice_cpu_1",
+      "target": "checkoutservice",
+      "top3": [
+        "checkoutservice",
+        "currencyservice",
+        "productcatalogservice"
+      ]
+    },
+    {
+      "case": "re1ob_checkoutservice_delay_1",
+      "target": "checkoutservice",
+      "top3": [
+        "checkoutservice",
+        "shippingservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_checkoutservice_disk_1",
+      "target": "checkoutservice",
+      "top3": [
+        "checkoutservice",
+        "adservice",
+        "emailservice"
+      ]
+    },
+    {
+      "case": "re1ob_checkoutservice_loss_1",
+      "target": "checkoutservice",
+      "top3": [
+        "recommendationservice",
+        "checkoutservice",
+        "paymentservice"
+      ]
+    },
+    {
+      "case": "re1ob_checkoutservice_mem_1",
+      "target": "checkoutservice",
+      "top3": [
+        "checkoutservice",
+        "frontend",
+        "emailservice"
+      ]
+    },
+    {
+      "case": "re1ob_currencyservice_cpu_1",
+      "target": "currencyservice",
+      "top3": [
+        "currencyservice",
+        "checkoutservice",
+        "emailservice"
+      ]
+    },
+    {
+      "case": "re1ob_currencyservice_delay_1",
+      "target": "currencyservice",
+      "top3": [
+        "checkoutservice",
+        "currencyservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_currencyservice_disk_1",
+      "target": "currencyservice",
+      "top3": [
+        "currencyservice",
+        "checkoutservice",
+        "cartservice"
+      ]
+    },
+    {
+      "case": "re1ob_currencyservice_loss_1",
+      "target": "currencyservice",
+      "top3": [
+        "cartservice",
+        "checkoutservice",
+        "currencyservice"
+      ]
+    },
+    {
+      "case": "re1ob_currencyservice_mem_1",
+      "target": "currencyservice",
+      "top3": [
+        "currencyservice",
+        "checkoutservice",
+        "cartservice"
+      ]
+    },
+    {
+      "case": "re1ob_productcatalogservice_cpu_1",
+      "target": "productcatalogservice",
+      "top3": [
+        "productcatalogservice",
+        "recommendationservice",
+        "paymentservice"
+      ]
+    },
+    {
+      "case": "re1ob_productcatalogservice_delay_1",
+      "target": "productcatalogservice",
+      "top3": [
+        "productcatalogservice",
+        "checkoutservice",
+        "recommendationservice"
+      ]
+    },
+    {
+      "case": "re1ob_productcatalogservice_disk_1",
+      "target": "productcatalogservice",
+      "top3": [
+        "productcatalogservice",
+        "cartservice",
+        "recommendationservice"
+      ]
+    },
+    {
+      "case": "re1ob_productcatalogservice_loss_1",
+      "target": "productcatalogservice",
+      "top3": [
+        "checkoutservice",
+        "recommendationservice",
+        "frontend"
+      ]
+    },
+    {
+      "case": "re1ob_productcatalogservice_mem_1",
+      "target": "productcatalogservice",
+      "top3": [
+        "productcatalogservice",
+        "recommendationservice",
+        "checkoutservice"
+      ]
+    }
+  ]
+}

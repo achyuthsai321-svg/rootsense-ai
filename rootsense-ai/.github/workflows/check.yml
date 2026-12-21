@@ -1,0 +1,51 @@
+name: Test and evaluate
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: python evaluate.py
+      - run: python gate.py
+      - run: python resilience.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-benchmark
+          path: docs/*.json
+  console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start isolated services
+        run: |
+          export DEMO_PASSWORD=$(openssl rand -hex 24)
+          echo "DEMO_PASSWORD=$DEMO_PASSWORD" >> "$GITHUB_ENV"
+          docker compose -f compose.yaml -f compose.services.yaml up --build -d
+      - name: Probe the application and exercise external adapters
+        run: |
+          curl --retry 20 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:8011/metrics
+          docker compose -f compose.yaml -f compose.services.yaml exec -T rootsense python smoke_services.py
+          docker compose -f compose.yaml -f compose.services.yaml exec -T rootsense python send_traces.py
+      - if: always()
+        run: docker compose -f compose.yaml -f compose.services.yaml down -v

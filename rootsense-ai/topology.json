@@ -1,0 +1,10 @@
+{
+  "gateway": ["checkout", "catalog"],
+  "checkout": ["orders", "payment"],
+  "orders": ["inventory", "ledger"],
+  "payment": ["ledger"],
+  "inventory": ["stock"],
+  "stock": [],
+  "ledger": [],
+  "catalog": []
+}

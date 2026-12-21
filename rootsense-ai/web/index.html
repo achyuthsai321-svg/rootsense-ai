@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RootSense AI · Incident desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182439;font:15px/1.5 system-ui,sans-serif}
+header{background:#122139;color:white}nav,main{max-width:1180px;margin:auto;padding:20px 30px}
+nav,.row,.split,.controls,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.split{justify-content:space-between}nav strong{font-size:20px;letter-spacing:-.7px}
+nav span{color:#9bebe0;margin-left:auto}svg{display:block}h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.4px}
+h2{font-size:17px;letter-spacing:-.4px;margin-bottom:12px}small,label,.muted{color:#576781;font-size:13px}
+button,select{font:inherit;font-weight:550;border-radius:8px;background:white;border:1px solid #cbd5e2;padding:9px 14px;color:inherit;cursor:pointer}
+button:hover,button.selected{border-color:#08786c;background:#e7f7f3;color:#056055}
+.primary{color:white;background:#096e62;border-color:#096e62}button:disabled{cursor:wait;opacity:.6}
+.controls{margin:19px 0}article,.stats{background:white;border:1px solid #dfe4ec;padding:22px;border-radius:14px;min-width:0}
+.stats{margin:16px 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.stats div+div{border-left:1px solid #e4e8ee;padding-left:22px}.stats b{font-size:24px;display:block;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.pill{display:inline-block;color:#a43618;background:#fff0e8;font:600 12px system-ui;padding:5px 10px;border-radius:30px}
+.green{color:#006751;background:#e2f8ef}.mono,code{font:13px ui-monospace,monospace}
+.rank{display:grid;align-items:center;grid-template-columns:1fr 1fr 55px;text-align:left;width:100%;margin:5px 0;font-size:14px}
+progress{width:100%;accent-color:#08786c;height:10px}.rank span{text-align:right}
+#chart{margin:16px 0 6px}#chart svg{width:100%}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.evidence div{border-top:1px solid #e1e7ef;padding-top:8px}code{display:block;padding:14px;background:#13243b;color:#b6f5ed;border-radius:8px;overflow-wrap:anywhere}
+#action{border-top:4px solid #068272}#action p{margin:10px 0}#message{color:#9c331d}
+#edges{display:flex;gap:6px;flex-wrap:wrap}#edges span{background:#f3f6fa;padding:6px 9px;border-radius:6px}
+footer{padding:22px 0;color:#536781}#review{overflow-wrap:anywhere}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border:0;padding:0}nav,main{padding:14px}article{padding:15px}.controls{gap:6px}button,select{font-size:13px}nav span{font-size:12px}}
+</style>
+<header><nav><svg width="32" height="32" viewBox="0 0 32 32"><path d="M1 17H8L13 3L19 29L24 17H31" fill="none" stroke="#61e2cb" stroke-width="3"/></svg><strong>RootSense AI</strong><span id="mode"></span></nav></header>
+<main>
+<div class="split"><h1>Incident investigation</h1><button id="export">Export report ↓</button></div>
+<div class="controls"><select id="scenes" aria-label="Scenario"><option value="pool">Checkout failures</option><option value="worker">Worker crash</option><option value="disk">Storage slowdown</option><option value="healthy">Healthy traffic</option></select>
+<button id="load">Run replay</button><button id="lab" class="primary">Start HTTP sandbox</button><a id="historyLink" style="color:#08786c" href="/history">History</a><button id="refresh">Refresh</button><button id="ai">Local AI review</button>
+</div><p id="message" role="status"></p>
+<div class="stats" id="stats"></div>
+<div class="grid"><div class="stack">
+<article><div class="split"><h2 id="focus"></h2><span id="status" class="pill"></span></div><div id="chart"></div>
+<div class="split muted"><span>Request latency · ms</span><span id="interval"></span></div>
+<div id="detail"></div></article>
+<article><h2>Failed calls</h2><div id="edges" class="mono"></div></article></div>
+<div class="stack"><article><h2>Root cause ranking</h2><div id="ranks"></div><small>Boosted tree scores are uncalibrated. Select a service to inspect its evidence.</small></article>
+<article id="action"></article><div id="review"></div></div></div>
+<footer class="muted" id="foot"></footer>
+</main>
+<script>
+const records = null;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let report;
+$('mode').textContent=records?'●  Offline replay':'●  Local investigator';
+for(const id of ['lab','refresh','ai','historyLink']) $(id).hidden=!!records;
+function focusService(name){
+ const values=report.series[name], max=Math.max(1,...values), step=490/(values.length-1);
+ const points=values.map((v,i)=>(i*step+32)+','+(146-122*v/max)).join(' ');
+ const suspect=report.suspects.find(s=>s.service===name);
+ $('focus').textContent=name+' / latency';
+ $('chart').innerHTML='<svg viewBox="0 0 548 165" aria-label="Peak '+max+' milliseconds"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#1cab94" stop-opacity=".30"/><stop offset="1" stop-color="#1cab94" stop-opacity=".02"/></linearGradient></defs>'+
+ [24,85,146].map(y=>'<path stroke="#dde5ec" stroke-dasharray="4 4" d="M32 '+y+'H522"/>').join('')+
+ '<polygon fill="url(#area)" points="32,146 '+points+' 522,146"/><polyline stroke-width="3" stroke-linejoin="round" stroke="#087f70" fill="none" points="'+points+'"/>'+
+ values.map((v,i)=>'<circle cx="'+(32+i*step)+'" cy="'+(146-122*v/max)+'" r="3" fill="#087f70"><title>'+v+' ms</title></circle>').join('')+
+ '<text x="32" y="14" font-size="12" fill="#536781">'+max+' ms peak</text></svg>';
+ $('interval').textContent=values.length+(report.source==='sandbox'?' probe rounds':' samples · '+report.interval+' s apart');
+ $('detail').innerHTML=suspect?'<br><code>'+esc(suspect.log||'No log captured')+'</code><div class="evidence">'+
+ Object.entries({'Peak error rate':suspect.evidence.errors+'%','Peak pressure':suspect.pressure_known?suspect.evidence.pressure+'%':'Unknown','Affected callers':suspect.evidence['affected callers'],'Change before first breach':suspect.age===null?'Unknown':suspect.age+' s'}).map(([k,v])=>'<div><small>'+k+'</small><br><b>'+v+'</b></div>').join('')+'</div>':'';
+ [...$('ranks').children].forEach(b=>b.classList.toggle('selected',b.dataset.name===name));
+}
+function render(r){
+ report=r;
+ const top=r.suspects[0], done=r.recovery, lab=r.source==='sandbox';
+ $('review').textContent='';
+ $('stats').innerHTML=Object.entries({'Leading suspect':top?.service||'None','Flagged services':r.suspects.length+' / '+Object.keys(r.graph).length,'Alert windows':r.signals,'Investigation':done?(done.verified?'Verified':'Failed'):top?(r.uncertain?'Uncertain':'Review'):'Healthy'}).map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('');
+ $('status').textContent=lab?'Before recovery':r.source==='external'?'Imported data':'Simulated traffic';
+ $('ranks').innerHTML=r.suspects.map(s=>'<button class="rank" data-name="'+esc(s.service)+'">'+esc(s.service)+'<progress value="'+s.score+'" max="1"></progress><span>'+s.score.toFixed(3)+'</span></button>').join('')||'<p>No sustained breaches.</p>';
+ [...$('ranks').children].forEach(b=>b.onclick=()=>focusService(b.dataset.name));
+ focusService(top?.service||Object.keys(r.graph)[0]);
+ $('edges').innerHTML=r.edges.map(e=>'<span>'+e.map(esc).join(' → ')+'</span>').join('')||'No failed call edges recorded.';
+ $('action').innerHTML='<h2>'+(top?'Investigation · '+esc(top.service):'Monitoring')+'</h2><p>'+esc(r.action)+'</p>'+
+ (r.related?'<p>Verified sandbox precedent · '+esc(r.related.service)+' · '+esc(r.related.id.slice(0,8))+'</p>':'')+
+ (r.case?'<small>Runbook '+esc(r.case.id)+' · lexical match '+r.case.similarity+'</small>':'')+
+ (done?'<p><b>'+(done.verified?'Recovery verified':'Verification failed')+'</b><br>HTTP '+done.codes.join(' · ')+' · peak '+done.peak_ms+' ms</p>':
+ lab&&top?'<p>Restore request capacity on '+esc(top.service)+' in this sandbox and probe checkout three times.</p><button class="primary" id="approve">Approve sandbox recovery</button>':'<p class="muted">Read-only analysis</p>');
+ if($('approve')) $('approve').onclick=()=>request('approve/'+r.id);
+ $('foot').textContent='Run '+r.id.slice(0,8)+' · '+r.source+' · '+r.time.slice(0,19).replace('T',' ')+' UTC · Evidence shows correlation. Verify before taking action.';
+}
+async function request(path){
+ $('message').textContent='Loading…';
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{
+  const res=await fetch('/api/'+path,{method:path==='incident'?'GET':'POST',headers:{'X-RootSense':'local'}});
+  const body=await res.json();if(!res.ok)throw Error(body.detail);
+  if(path.startsWith('review'))$('review').textContent='Local model opinion · '+JSON.stringify(body);
+  else render(body);
+  $('message').textContent='';
+ }catch(e){$('message').textContent=e.message}
+ finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+$('load').onclick=()=>records?render(records[$('scenes').value]):request('demo/'+$('scenes').value);
+$('lab').onclick=()=>request('lab/inventory');
+$('refresh').onclick=()=>request('incident');
+$('ai').onclick=()=>request('review/'+report.id);
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+ a.download='incident-'+report.id.slice(0,8)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+if(records)render(records.pool);else request('incident');
+</script></html>

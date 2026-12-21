@@ -1,0 +1,267 @@
+{
+  "same": {
+    "faults": 160,
+    "controls": 80,
+    "top1_top3_counts": {
+      "latency": [
+        60,
+        127
+      ],
+      "graph": [
+        145,
+        151
+      ],
+      "linear": [
+        151,
+        151
+      ],
+      "boosted": [
+        151,
+        151
+      ]
+    },
+    "detected_false_counts": {
+      "slo": [
+        159,
+        6
+      ],
+      "mad": [
+        160,
+        6
+      ],
+      "forest": [
+        159,
+        6
+      ]
+    },
+    "mean_detect_seconds": 10.63,
+    "first_correct_count": 151,
+    "mean_first_correct_seconds": 10.66,
+    "mean_analysis_ms": 0.769,
+    "recommendations": 81,
+    "mismatched": 0,
+    "failures": [
+      {
+        "seed": 10005,
+        "target": "inventory",
+        "guess": "orders"
+      },
+      {
+        "seed": 10031,
+        "target": "stock",
+        "guess": "inventory"
+      },
+      {
+        "seed": 10044,
+        "target": "ledger",
+        "guess": "payment"
+      },
+      {
+        "seed": 10050,
+        "target": "checkout",
+        "guess": "gateway"
+      },
+      {
+        "seed": 10063,
+        "target": "checkout",
+        "guess": "gateway"
+      },
+      {
+        "seed": 10096,
+        "target": "gateway",
+        "guess": null
+      },
+      {
+        "seed": 10116,
+        "target": "catalog",
+        "guess": "gateway"
+      },
+      {
+        "seed": 10130,
+        "target": "payment",
+        "guess": "checkout"
+      },
+      {
+        "seed": 10143,
+        "target": "payment",
+        "guess": "checkout"
+      }
+    ]
+  },
+  "unseen": {
+    "faults": 160,
+    "controls": 80,
+    "top1_top3_counts": {
+      "latency": [
+        60,
+        130
+      ],
+      "graph": [
+        144,
+        150
+      ],
+      "linear": [
+        149,
+        150
+      ],
+      "boosted": [
+        149,
+        150
+      ]
+    },
+    "detected_false_counts": {
+      "slo": [
+        159,
+        6
+      ],
+      "mad": [
+        160,
+        6
+      ],
+      "forest": [
+        159,
+        6
+      ]
+    },
+    "mean_detect_seconds": 10.63,
+    "first_correct_count": 150,
+    "mean_first_correct_seconds": 10.67,
+    "mean_analysis_ms": 0.754,
+    "recommendations": 80,
+    "mismatched": 0,
+    "failures": [
+      {
+        "seed": 10005,
+        "target": "auth",
+        "guess": "web"
+      },
+      {
+        "seed": 10031,
+        "target": "queue",
+        "guess": "cart"
+      },
+      {
+        "seed": 10035,
+        "target": "cart",
+        "guess": "queue"
+      },
+      {
+        "seed": 10044,
+        "target": "store",
+        "guess": "search"
+      },
+      {
+        "seed": 10050,
+        "target": "web",
+        "guess": "edge"
+      },
+      {
+        "seed": 10063,
+        "target": "web",
+        "guess": "edge"
+      },
+      {
+        "seed": 10079,
+        "target": "search",
+        "guess": "edge"
+      },
+      {
+        "seed": 10085,
+        "target": "store",
+        "guess": "search"
+      },
+      {
+        "seed": 10096,
+        "target": "edge",
+        "guess": null
+      },
+      {
+        "seed": 10143,
+        "target": "search",
+        "guess": "edge"
+      },
+      {
+        "seed": 10153,
+        "target": "search",
+        "guess": "edge"
+      }
+    ]
+  },
+  "stress_80": {
+    "latency": [
+      15,
+      59
+    ],
+    "graph": [
+      26,
+      71
+    ],
+    "linear": [
+      25,
+      69
+    ],
+    "boosted": [
+      26,
+      71
+    ]
+  },
+  "feature_importance": {
+    "latency": 0.0005404135330263405,
+    "errors": 0.010764671664627197,
+    "pressure": 0.001144150616779028,
+    "affected callers": 0.0012400611102787206,
+    "failed children": 0.8645501168394133,
+    "incoming failures": 0.0,
+    "outgoing failures": 0.032752259795112676,
+    "local log": 0.024218945801864872,
+    "recent change": 0.004185048332653777,
+    "persistence": 0.037314358836355574,
+    "onset lead": 0.0232899734698885
+  },
+  "http_trials": [
+    {
+      "target": "checkout",
+      "verified": true,
+      "codes": [
+        200,
+        200,
+        200
+      ],
+      "candidate": "checkout",
+      "peak_ms": 4.48
+    },
+    {
+      "target": "orders",
+      "verified": true,
+      "codes": [
+        200,
+        200,
+        200
+      ],
+      "candidate": "orders",
+      "peak_ms": 3.86
+    },
+    {
+      "target": "payment",
+      "verified": true,
+      "codes": [
+        200,
+        200,
+        200
+      ],
+      "candidate": "payment",
+      "peak_ms": 4.73
+    },
+    {
+      "target": "inventory",
+      "verified": true,
+      "codes": [
+        200,
+        200,
+        200
+      ],
+      "candidate": "inventory",
+      "peak_ms": 4.31
+    }
+  ]
+}

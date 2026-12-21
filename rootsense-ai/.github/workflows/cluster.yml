@@ -1,0 +1,19 @@
+name: Disposable Kubernetes smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: rootsense-lab
+      - run: |
+          docker build -t rootsense:0.3.0 .
+          kind load docker-image rootsense:0.3.0 --name rootsense-lab
+          kubectl apply -f ops/kubernetes.yaml
+          kubectl rollout status deployment/rootsense --timeout=180s
+          kubectl exec deployment/rootsense -- python send_traces.py

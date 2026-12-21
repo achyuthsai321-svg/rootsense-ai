@@ -1,0 +1,60 @@
+services:
+  rootsense:
+    environment:
+      ROOTSENSE_PG: postgresql://rootsense:${DEMO_PASSWORD:?Set DEMO_PASSWORD to a random hex string}@postgres/rootsense
+      ROOTSENSE_KAFKA: kafka:9092
+      ROOTSENSE_LOKI: http://loki:3100
+      ROOTSENSE_QDRANT: http://qdrant:6333
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      loki:
+        condition: service_started
+      qdrant:
+        condition: service_started
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rootsense
+      POSTGRES_PASSWORD: ${DEMO_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U rootsense"]
+      interval: 5s
+      retries: 15
+    volumes: ["pg:/var/lib/postgresql/data"]
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  qdrant:
+    image: qdrant/qdrant:v1.16.2
+    volumes: ["vectors:/qdrant/storage"]
+  loki:
+    image: grafana/loki:3.4.2
+    command: ["-config.file=/etc/loki/rootsense.yml"]
+    volumes: ["./ops/loki.yml:/etc/loki/rootsense.yml:ro"]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    volumes: ["./ops/scrape.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${DEMO_PASSWORD}
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes:
+  pg:
+  vectors:

@@ -1,0 +1,26 @@
+digraph RootSense {
+ graph [bgcolor="#f5f8fc", pad=.28, nodesep=.28, ranksep=.44]
+ node [shape=box, style="rounded,filled", color="#d5e1ee", fillcolor="white", fontname="Helvetica", fontcolor="#152f4c", margin=".20,.14"]
+ edge [color="#738aa0", arrowsize=.65]
+ replay [label="Synthetic incidents"]
+ ingest [label="Local HTTP probes\nLive OTLP and JSON"]
+ sandbox [label="Four HTTP services\nLoopback sandbox"]
+ validate [label="Validated time windows\nLatency, errors, logs, calls, changes", fillcolor="#e0edfd"]
+ detect [label="Persistent breaches\nGroup by service"]
+ ranker [label="Gradient boosting\nGraph and time features", fillcolor="#c9f4e9"]
+ retrieve [label="TF-IDF retrieval\nRunbooks and verified history"]
+ report [label="FastAPI incident report\nDashboard and SQLite", fillcolor="#132841",fontcolor="white"]
+ human [label="Human approval\nSandbox only"]
+ verify [label="Restore one capacity limit\nThree checkout probes",fillcolor="#c9f4e9"]
+ agents [label="LangGraph and Qwen\nLog analysis and evidence audit"]
+ replay -> validate
+ ingest -> validate
+ sandbox -> validate
+ validate -> detect -> ranker
+ ranker -> retrieve -> report
+ ranker -> report
+ report -> human -> verify
+ outputs [label="Kafka events and Loki logs\nPostgreSQL and Qdrant"]
+ report -> outputs [style=dashed]
+ report -> agents [style=dashed]
+}

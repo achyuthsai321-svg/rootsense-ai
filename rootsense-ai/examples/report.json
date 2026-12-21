@@ -1,0 +1,282 @@
+{
+  "suspects": [
+    {
+      "service": "ledger",
+      "score": 0.9891,
+      "log": "pool acquire timeout",
+      "age": 300,
+      "evidence": {
+        "latency": 850.0,
+        "errors": 24.82,
+        "pressure": 94.0,
+        "affected callers": 4,
+        "failed children": 0,
+        "incoming failures": 9,
+        "outgoing failures": 0,
+        "local log": 1,
+        "recent change": 1,
+        "persistence": 5,
+        "onset lead": 0
+      },
+      "first": 7,
+      "pressure_known": true
+    },
+    {
+      "service": "orders",
+      "score": 0.0056,
+      "log": "upstream timeout",
+      "age": null,
+      "evidence": {
+        "latency": 884.0,
+        "errors": 25.79,
+        "pressure": 86.0,
+        "affected callers": 2,
+        "failed children": 1,
+        "incoming failures": 4,
+        "outgoing failures": 5,
+        "local log": 0,
+        "recent change": 0,
+        "persistence": 4,
+        "onset lead": -1
+      },
+      "first": 8,
+      "pressure_known": true
+    },
+    {
+      "service": "payment",
+      "score": 0.0056,
+      "log": "",
+      "age": null,
+      "evidence": {
+        "latency": 836.0,
+        "errors": 23.91,
+        "pressure": 94.0,
+        "affected callers": 2,
+        "failed children": 1,
+        "incoming failures": 3,
+        "outgoing failures": 4,
+        "local log": 0,
+        "recent change": 0,
+        "persistence": 4,
+        "onset lead": -1
+      },
+      "first": 8,
+      "pressure_known": true
+    },
+    {
+      "service": "checkout",
+      "score": 0.0056,
+      "log": "upstream timeout",
+      "age": null,
+      "evidence": {
+        "latency": 728.0,
+        "errors": 16.29,
+        "pressure": 83.0,
+        "affected callers": 1,
+        "failed children": 2,
+        "incoming failures": 3,
+        "outgoing failures": 7,
+        "local log": 0,
+        "recent change": 0,
+        "persistence": 3,
+        "onset lead": -2
+      },
+      "first": 9,
+      "pressure_known": true
+    },
+    {
+      "service": "gateway",
+      "score": 0.0056,
+      "log": "upstream timeout",
+      "age": null,
+      "evidence": {
+        "latency": 852.0,
+        "errors": 24.31,
+        "pressure": 97.0,
+        "affected callers": 0,
+        "failed children": 1,
+        "incoming failures": 0,
+        "outgoing failures": 3,
+        "local log": 0,
+        "recent change": 0,
+        "persistence": 3,
+        "onset lead": -2
+      },
+      "first": 9,
+      "pressure_known": true
+    }
+  ],
+  "uncertain": false,
+  "case": {
+    "id": "KB-01",
+    "similarity": 0.733,
+    "check": "Check connection usage and pool limits. Compare the previous pool configuration before reverting."
+  },
+  "action": "Check connection usage and pool limits. Compare the previous pool configuration before reverting.",
+  "signals": 19,
+  "graph": {
+    "gateway": [
+      "checkout",
+      "catalog"
+    ],
+    "checkout": [
+      "orders",
+      "payment"
+    ],
+    "orders": [
+      "inventory",
+      "ledger"
+    ],
+    "payment": [
+      "ledger"
+    ],
+    "inventory": [
+      "stock"
+    ],
+    "stock": [],
+    "ledger": [],
+    "catalog": []
+  },
+  "interval": 10,
+  "series": {
+    "gateway": [
+      85.0,
+      45.0,
+      45.0,
+      83.0,
+      86.0,
+      87.0,
+      67.0,
+      79.0,
+      300.0,
+      364.0,
+      803.0,
+      852.0
+    ],
+    "checkout": [
+      36.0,
+      83.0,
+      31.0,
+      36.0,
+      52.0,
+      59.0,
+      37.0,
+      33.0,
+      692.0,
+      687.0,
+      728.0,
+      326.0
+    ],
+    "orders": [
+      43.0,
+      40.0,
+      60.0,
+      34.0,
+      86.0,
+      37.0,
+      65.0,
+      720.0,
+      164.0,
+      511.0,
+      884.0,
+      256.0
+    ],
+    "payment": [
+      30.0,
+      83.0,
+      67.0,
+      86.0,
+      73.0,
+      72.0,
+      51.0,
+      563.0,
+      364.0,
+      606.0,
+      836.0,
+      421.0
+    ],
+    "inventory": [
+      74.0,
+      55.0,
+      28.0,
+      75.0,
+      68.0,
+      65.0,
+      84.0,
+      89.0,
+      40.0,
+      63.0,
+      56.0,
+      54.0
+    ],
+    "stock": [
+      75.0,
+      75.0,
+      72.0,
+      29.0,
+      68.0,
+      55.0,
+      47.0,
+      31.0,
+      55.0,
+      89.0,
+      25.0,
+      64.0
+    ],
+    "ledger": [
+      49.0,
+      88.0,
+      59.0,
+      91.0,
+      81.0,
+      75.0,
+      850.0,
+      591.0,
+      662.0,
+      274.0,
+      816.0,
+      841.0
+    ],
+    "catalog": [
+      50.0,
+      82.0,
+      87.0,
+      81.0,
+      25.0,
+      74.0,
+      74.0,
+      52.0,
+      33.0,
+      84.0,
+      82.0,
+      63.0
+    ]
+  },
+  "edges": [
+    [
+      "checkout",
+      "orders"
+    ],
+    [
+      "checkout",
+      "payment"
+    ],
+    [
+      "gateway",
+      "checkout"
+    ],
+    [
+      "orders",
+      "ledger"
+    ],
+    [
+      "payment",
+      "ledger"
+    ]
+  ],
+  "id": "fb70ea8346084dbd8369db5eb288c9a9",
+  "time": "2026-12-21T06:53:05.323425+00:00",
+  "source": "pool",
+  "recovery": null,
+  "related": null
+}
