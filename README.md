@@ -1,10 +1,18 @@
-# RootSense AI · v0.3.0
- 
+# RootSense AI
+
+**Incident investigation for distributed services** · Python · FastAPI · scikit-learn · SQLite
+
+When checkout slows down, several services can report errors at once. RootSense uses the timing of those errors, failed calls, log messages and recent deployments to rank the services worth inspecting first. A reviewer can inspect the evidence, approve a proposed repair and verify the result in a disposable HTTP sandbox.
+
+![RootSense dashboard ranking ledger first in the checkout failure replay](docs/screenshots/checkout.png)
+
+[Trace the failed calls](docs/case.svg) · [Review the architecture](docs/architecture.svg) · [See the test workflow](.github/workflows/check.yml)
+
+**Why ledger?** In the [sample report](examples/report.json), orders has higher latency than ledger. Orders reports an upstream timeout, while ledger reports a local connection pool timeout. The direction of the failed calls helps explain why ledger ranks first. The deployment time is a clue, not proof of causation.
+
+**Run locally** with Python 3.12 on a CPU. The core investigator needs no API key. Download the project and open [the offline replay](docs/demo.html) to explore recorded incidents without installing dependencies.
+
 [Telemetry loss experiment](docs/RESILIENCE.md) · [Individual misses](docs/ablation.json)
-
-**Which service should an on-call engineer inspect first when checkout starts failing?**
-
-RootSense ranks suspected services from timed observations, retrieves a relevant runbook and tests a proposed repair in a disposable HTTP sandbox. It runs locally on a CPU. The core investigation works without an API key or a language model.
 
 [Benchmark and failure analysis](docs/EVALUATION.md) · [Interview guide](docs/INTERVIEW.md) · [Data and research](docs/RESOURCES.md) · [Example report](examples/report.json)
 
@@ -29,7 +37,14 @@ The last row uses independent public telemetry and known injection times. It can
 
 ## Try it in two minutes
 
-Clone this repository or extract the source ZIP. For an offline tour, open **docs/demo.html** in a browser. Choose a scenario and press **Run replay**. Select a service to compare latency, dependency errors and deployment timing. Export the JSON report. This mode contains four recorded model outputs.
+From a terminal with Git installed, run the following commands. If you downloaded a ZIP, open the extracted folder containing `app.py` instead.
+
+~~~bash
+git clone https://github.com/achyuthsai321-svg/rootsense-ai.git
+cd rootsense-ai
+~~~
+
+For an offline tour, open **docs/demo.html** in a browser. Choose a scenario and press **Run replay**. Select a service to compare latency, dependency errors and deployment timing. Export the JSON report. This mode contains four recorded model outputs.
 
 For the live investigator, use Python 3.12 and an internet connection for the initial package installation. On Windows, double-click **start.bat** or run the following from the extracted folder in PowerShell.
 
@@ -59,6 +74,21 @@ Open [the console](http://127.0.0.1:8011) or [the API schema](http://127.0.0.1:8
 3. Press **Start HTTP sandbox**. This is a separate experiment. Four loopback servers send actual HTTP requests. Inventory rejects calls with 503, orders and checkout propagate 502, and payment stays healthy. The servers share one Python process.
 4. Press **Approve sandbox recovery**. Only the leading candidate's capacity is restored. Three consecutive end-to-end probes must return 200 and all measured service times must stay below 200 ms. The dashboard retains the original evidence alongside the verification result.
 5. Repeat the HTTP sandbox to see the previous verified incident retrieved by log similarity. Starting another replay discards the pending sandbox. Repeated and stale approvals return 409.
+
+### Sandbox recovery in the running app
+
+The checkout replay above points to **ledger**. This separate HTTP experiment deliberately limits **inventory** capacity. The dashboard asks for approval before restoring capacity and then checks the entire checkout path three times.
+
+| Before approval | After approval |
+| --- | --- |
+| [![Inventory incident awaiting approval](docs/screenshots/approval.png)](docs/screenshots/approval.png) | [![Three successful checkout probes](docs/screenshots/recovery.png)](docs/screenshots/recovery.png) |
+| Inventory returns 503 and its callers report errors. | Checkout returns HTTP 200 on all three probes. |
+
+### Checkout investigation
+
+![Ledger pressure, deployment timing and failed calls in the checkout example](docs/case.svg)
+
+### System architecture
 
 ![RootSense architecture](docs/architecture.svg)
 
