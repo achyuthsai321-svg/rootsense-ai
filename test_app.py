@@ -105,7 +105,7 @@ class API(unittest.TestCase):
     def test_approval(self):
         r = self.post("lab/inventory").json()
         self.assertEqual(self.post("approve/old").status_code, 409)
-        self.assertEqual(self.post("analyze", json=scenario(1).model_dump()).status_code, 409)
+        self.assertEqual(self.post("analyze", json=scenario(1).model_dump()).status_code, 200)
         url = "approve/"+r["id"]
         self.assertTrue(self.post(url).json()["recovery"]["verified"])
         self.assertEqual(self.post(url).status_code, 409)

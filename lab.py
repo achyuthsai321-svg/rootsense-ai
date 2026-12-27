@@ -2,7 +2,9 @@
 from contextlib import ExitStack
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from threading import Thread
-from time import perf_counter
+from time import perf_counter, sleep
+import os
+from uuid import uuid4
 from urllib.request import build_opener, ProxyHandler
 from urllib.error import HTTPError
 
@@ -14,18 +16,25 @@ GRAPH = {"checkout": ["orders", "payment"], "orders": ["inventory"],
 
 class Lab:
     def __init__(self):
+        self.threshold = float(os.getenv("ROOTSENSE_LATENCY_MS", "200"))
+        self.budget = int(os.getenv("ROOTSENSE_RECOVERY_ATTEMPTS", "8"))
+        if not 0 < self.threshold <= 3000 or not 3 <= self.budget <= 20:
+            raise ValueError("Invalid sandbox latency or attempt limit")
         self.stack = ExitStack()
         self.urls = {}
         self.capacity = dict.fromkeys(GRAPH, 1)
         self.frames = []
+        self.pending = {}
 
-    def call(self, service):
+    def call(self, service, token):
         try:
-            with build_opener(ProxyHandler({})).open(self.urls[service], timeout=3) as r:
+            with build_opener(ProxyHandler({})).open(self.urls[service]+token, timeout=3) as r:
                 return r.status
         except HTTPError as e:
             e.close()
             return e.code
+        except OSError:
+            return 0
 
     def handler(self, name):
         lab = self
@@ -36,10 +45,15 @@ class Lab:
 
             def do_GET(self):
                 start = perf_counter()
-                failed = [d for d in GRAPH[name] if lab.call(d) != 200]
+                token = self.path[1:]
+                frame = lab.pending.get(token)
+                if frame is None:
+                    self.send_error(404)
+                    return
+                failed = [d for d in GRAPH[name] if lab.call(d, token) != 200]
                 local = lab.capacity[name] == 0
                 status = 503 if local else 502 if failed else 200
-                lab.current[name] = Sample(
+                frame[name] = Sample(
                     ms=round((perf_counter()-start)*1000, 2),
                     errors=100 if status != 200 else 0, pressure=100 if local else 25,
                     failed_calls=failed, change_age_s=0 if local else None,
@@ -65,9 +79,10 @@ class Lab:
     def probe(self, count):
         codes = []
         for _ in range(count):
-            self.current = {}
-            codes.append(self.call("checkout"))
-            self.frames.append(self.current)
+            token = uuid4().hex
+            self.pending[token] = {}
+            codes.append(self.call("checkout", token))
+            self.frames.append(self.pending.pop(token).copy())
         return codes
 
     def inject(self, target):
@@ -78,11 +93,30 @@ class Lab:
 
     def restore(self, candidate):
         self.capacity[candidate] = 1
-        codes = self.probe(3)
-        ok = all(code == 200 for code in codes) and all(
-            r.errors == 0 and r.ms < 200 for f in self.frames[-3:] for r in f.values())
-        return dict(verified=ok, codes=codes, candidate=candidate,
-                    peak_ms=max(r.ms for f in self.frames[-3:] for r in f.values()))
+        attempts = []
+        streak = 0
+        for number in range(self.budget):
+            code = self.probe(1)[0]
+            frame = self.frames[-1]
+            peak = max((row.ms for row in frame.values()), default=0)
+            reason = "ok"
+            if not code:
+                reason = "transport"
+            elif frame.keys() != GRAPH.keys():
+                reason = "incomplete"
+            elif code != 200 or any(r.errors or r.failed_calls for r in frame.values()):
+                reason = "failure"
+            elif peak >= self.threshold:
+                reason = "slow"
+            attempts.append(dict(code=code, peak_ms=peak, reason=reason))
+            streak = streak + 1 if reason == "ok" else 0
+            if streak == 3:
+                break
+            if not streak and number + 1 < self.budget:
+                sleep(min(.025 * 2**min(number, 3), .2))
+        return dict(verified=streak == 3, codes=[a["code"] for a in attempts],
+                    candidate=candidate, threshold_ms=self.threshold, attempts=attempts,
+                    peak_ms=max(a["peak_ms"] for a in attempts))
 
     def __exit__(self, *args):
         self.stack.close()

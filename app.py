@@ -2,6 +2,10 @@
 import json
 import os
 import sqlite3
+from contextlib import closing
+from threading import BoundedSemaphore
+from time import monotonic
+from starlette.concurrency import run_in_threadpool
 import integrations
 import receiver
 from fastapi import Response
@@ -24,7 +28,9 @@ DEMOS = {"pool": ("ledger", 0), "worker": ("payment", 1), "disk": ("stock", 2),
          "healthy": (None, 0)}
 lock = RLock()
 active = None
-sandbox = None
+labs = {}
+slots = BoundedSemaphore(4)
+delivery = None
 
 
 def db():
@@ -33,32 +39,53 @@ def db():
     return conn
 
 
-def save(report):
+def enrich(report, hit):
     global active
-    with db() as conn:
+    with lock, closing(db()) as conn, conn:
+        updated = dict(report, related=hit)
+        changed = conn.execute("UPDATE reports SET body=? WHERE id=? AND body=?",
+                               (json.dumps(updated), report["id"], json.dumps(report)))
+        if changed.rowcount and active is report:
+            active = updated
+
+
+def save(report):
+    with lock:
+        return commit(report)
+
+
+def commit(report):
+    global active
+    with closing(db()) as conn, conn:
         conn.execute("INSERT OR REPLACE INTO reports VALUES (?,?)",
                      (report["id"], json.dumps(report)))
         conn.execute("DELETE FROM reports WHERE rowid NOT IN "
                      "(SELECT rowid FROM reports ORDER BY rowid DESC LIMIT 100)")
-    integrations.emit(report)
+    delivery.emit(report)
     active = report
     return report
 
 
-def close_lab():
-    global sandbox
-    if sandbox:
-        sandbox.stack.close()
-        sandbox = None
+def discard(expired_only=False):
+    with lock:
+        removed = [labs.pop(key) for key, (_, _, until) in list(labs.items())
+                   if not expired_only or until <= monotonic()]
+    for lab, _, _ in removed:
+        lab.stack.close()
+        slots.release()
 
 
 @asynccontextmanager
 async def lifespan(app):
-    global active
+    global active, delivery
     active = None
     receiver.batches.clear()
-    yield
-    close_lab()
+    delivery = integrations.Delivery(enrich)
+    try:
+        yield
+    finally:
+        discard()
+        delivery.close()
 
 
 app = FastAPI(title="RootSense AI", version="0.3.0", lifespan=lifespan)
@@ -77,11 +104,6 @@ def create(window, source):
     report.update(id=uuid4().hex, time=datetime.now(timezone.utc).isoformat(),
                   source=source, recovery=None)
     report["related"] = precedent(report, history())
-    if os.getenv("ROOTSENSE_QDRANT"):
-        try:
-            report["related"] = integrations.vector_lookup(report) or report["related"]
-        except Exception:
-            report["vector_lookup"] = "unavailable"
     return report
 
 
@@ -101,49 +123,80 @@ def current():
         return active or save(replay("pool"))
 
 
+@app.get("/health/ready")
+def ready():
+    with closing(db()) as conn:
+        conn.execute("SELECT id FROM reports LIMIT 1")
+    return {"ready": True}
+
+
+@app.get("/api/integrations")
+def outputs():
+    return delivery.status()
+
+
+@app.get("/api/incidents/{incident_id}")
+def lookup(incident_id: str):
+    with closing(db()) as conn:
+        row = conn.execute("SELECT body FROM reports WHERE id=?", (incident_id,)).fetchone()
+    if not row:
+        raise HTTPException(404)
+    return json.loads(row[0])
+
+
 @app.post("/api/demo/{key}")
 def demo(key: str):
-    with lock:
-        if key not in DEMOS:
-            raise HTTPException(404)
-        close_lab()
-        return save(replay(key))
+    if key not in DEMOS:
+        raise HTTPException(404)
+    discard()
+    return save(replay(key))
 
 
 @app.post("/api/analyze")
 def analyze(window: Window):
-    with lock:
-        if sandbox:
-            raise HTTPException(409, "Finish or close the sandbox first")
-        return save(create(window, "external"))
+    return save(create(window, "external"))
 
 
 @app.post("/api/lab/{name}")
 def start(name: str):
-    global sandbox
     if name not in LAB:
         raise HTTPException(404)
-    with lock:
-        close_lab()
-        sandbox = Lab().__enter__()
+    discard(expired_only=True)
+    if not slots.acquire(blocking=False):
+        raise HTTPException(429, "Four sandboxes already running")
+    try:
+        lab = Lab().__enter__()
         try:
-            return save(create(sandbox.inject(name), "sandbox"))
+            report = create(lab.inject(name), "sandbox")
+            with lock:
+                save(report)
+                labs[report["id"]] = (lab, report, monotonic()+600)
+            return report
         except Exception:
-            close_lab()
+            lab.stack.close()
             raise
+    except Exception:
+        slots.release()
+        raise
 
 
 @app.post("/api/approve/{incident_id}")
 def approve(incident_id: str):
     with lock:
-        if not sandbox or active["id"] != incident_id or not active["suspects"]:
-            raise HTTPException(409, "Stale or unavailable sandbox")
-        try:
-            outcome = sandbox.restore(active["suspects"][0]["service"])
-            outcome["approved_at"] = datetime.now(timezone.utc).isoformat()
-            return save({**active, "recovery": outcome})
-        finally:
-            close_lab()
+        entry = labs.pop(incident_id, None)
+    if not entry:
+        raise HTTPException(409, "Stale or unavailable sandbox")
+    lab, report, until = entry
+    try:
+        if until <= monotonic() or not report["suspects"]:
+            raise HTTPException(409, "Expired or unavailable sandbox")
+        approved = datetime.now(timezone.utc).isoformat()
+        outcome = lab.restore(report["suspects"][0]["service"])
+        outcome["approved_at"] = approved
+        return save({**report, "recovery": outcome})
+    finally:
+        lab.stack.close()
+        slots.release()
 
 
 @app.post("/api/review/{incident_id}")
@@ -166,7 +219,7 @@ def summarize(incident_id: str):
 
 @app.get("/api/history")
 def history():
-    with db() as conn:
+    with closing(db()) as conn, conn:
         return [json.loads(r[0]) for r in conn.execute(
             "SELECT body FROM reports ORDER BY rowid DESC LIMIT 20")]
 
@@ -184,16 +237,18 @@ async def traces(request: Request):
     if len(body)>2_000_000:
         raise HTTPException(413)
     media = request.headers.get("content-type","").split(";")[0]
+    await run_in_threadpool(ingest, body, media)
+    return Response(content=b"{}" if media=="application/json" else b"",media_type=media)
+
+
+def ingest(body, media):
     with lock:
-        if sandbox:
-            raise HTTPException(409,"Sandbox active")
         try:
             window = receiver.append(receiver.decode(body,media))
         except Exception:
             raise HTTPException(400,"Invalid or unsupported OTLP batch")
-        if window:
-            save(create(window,"otlp"))
-    return Response(content=b"{}" if media=="application/json" else b"",media_type=media)
+    if window:
+        save(create(window,"otlp"))
 
 
 @app.get("/history")

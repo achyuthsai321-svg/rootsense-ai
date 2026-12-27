@@ -35,8 +35,12 @@ class Release(unittest.TestCase):
         self.assertFalse(receiver.batches)
 
     def test_isolation(self):
-        self.client.post("/api/lab/orders",headers={"X-RootSense":"local"})
-        self.assertEqual(self.send(batch(1)).status_code,409)
+        headers = {"X-RootSense":"local"}
+        key = self.client.post("/api/lab/orders", headers=headers).json()["id"]
+        self.assertEqual(self.send(batch(1)).status_code, 200)
+        self.assertEqual(self.send(batch(2)).status_code, 200)
+        self.assertEqual(self.client.get("/api/incident").json()["source"], "otlp")
+        self.assertTrue(self.client.post("/api/approve/"+key, headers=headers).json()["recovery"]["verified"])
 
     def test_history(self):
         self.assertEqual(self.client.get("/history").status_code,200)

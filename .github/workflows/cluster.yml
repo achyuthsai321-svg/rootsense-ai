@@ -1,5 +1,5 @@
 name: Disposable Kubernetes smoke test
-on: workflow_dispatch
+on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -17,3 +17,13 @@ jobs:
           kubectl apply -f ops/kubernetes.yaml
           kubectl rollout status deployment/rootsense --timeout=180s
           kubectl exec deployment/rootsense -- python send_traces.py
+      - name: Verify concurrent reports and approvals twice via ClusterIP DNS
+        run: |
+          kubectl get deployments,services,pods
+          for pass in 1 2; do
+            kubectl exec deployment/rootsense -- python load_test.py http://rootsense:8011
+          done
+      - if: failure()
+        run: |
+          kubectl describe pods
+          kubectl logs deployment/rootsense --tail=80

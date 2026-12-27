@@ -77,7 +77,7 @@ function render(r){
  $('action').innerHTML='<h2>'+(top?'Investigation · '+esc(top.service):'Monitoring')+'</h2><p>'+esc(r.action)+'</p>'+
  (r.related?'<p>Verified sandbox precedent · '+esc(r.related.service)+' · '+esc(r.related.id.slice(0,8))+'</p>':'')+
  (r.case?'<small>Runbook '+esc(r.case.id)+' · lexical match '+r.case.similarity+'</small>':'')+
- (done?'<p><b>'+(done.verified?'Recovery verified':'Verification failed')+'</b><br>HTTP '+done.codes.join(' · ')+' · peak '+done.peak_ms+' ms</p>':
+ (done?'<p><b>'+(done.verified?'Recovery verified':'Verification failed')+'</b><br>HTTP '+done.codes.join(' · ')+' · peak '+done.peak_ms+' ms · limit '+done.threshold_ms+' ms<br>'+done.attempts.map(a=>a.reason).join(' · ')+'</p>':
  lab&&top?'<p>Restore request capacity on '+esc(top.service)+' in this sandbox and probe checkout three times.</p><button class="primary" id="approve">Approve sandbox recovery</button>':'<p class="muted">Read-only analysis</p>');
  if($('approve')) $('approve').onclick=()=>request('approve/'+r.id);
  $('foot').textContent='Run '+r.id.slice(0,8)+' · '+r.source+' · '+r.time.slice(0,19).replace('T',' ')+' UTC · Evidence shows correlation. Verify before taking action.';

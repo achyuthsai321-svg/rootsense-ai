@@ -35,9 +35,14 @@ spec:
             requests: {cpu: "250m", memory: "512Mi"}
             limits: {cpu: "2", memory: "2Gi"}
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /health/ready
+              httpHeaders:
+                - name: Host
+                  value: localhost
               port: 8011
             periodSeconds: 5
+            timeoutSeconds: 3
           volumeMounts:
             - name: reports
               mountPath: /data

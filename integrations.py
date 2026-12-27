@@ -1,4 +1,6 @@
 """Opt-in storage, similarity search and event outputs."""
+from queue import Queue, Full, Empty
+from threading import Event, Thread, Lock
 import os
 import json
 import time
@@ -10,7 +12,7 @@ log = logging.getLogger("uvicorn.error")
 
 def archive(report):
     import psycopg
-    with psycopg.connect(os.environ["ROOTSENSE_PG"],connect_timeout=5) as conn:
+    with psycopg.connect(os.environ["ROOTSENSE_PG"],connect_timeout=5, options="-c statement_timeout=5000") as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS rootsense (id text PRIMARY KEY, body jsonb)")
         conn.execute("INSERT INTO rootsense VALUES (%s,%s::jsonb) ON CONFLICT (id) "
                      "DO UPDATE SET body=excluded.body", (report["id"],json.dumps(report)))
@@ -73,10 +75,70 @@ def loki(report):
                json=payload,timeout=4,trust_env=False).raise_for_status()
 
 
-def emit(report):
-    for key, fn in [("PG",archive),("KAFKA",publish),("LOKI",loki),("QDRANT",vector_lookup)]:
-        if os.getenv("ROOTSENSE_"+key) and (key!="QDRANT" or report["recovery"]):
+class Delivery:
+    """One bounded FIFO per sink. Never run remote calls on request threads."""
+
+    def __init__(self, enrich, size=64, delay=.25):
+        self.stop = Event()
+        self.guard = Lock()
+        self.queues = {}
+        self.stats = {}
+        self.threads = []
+        self.enrich = enrich
+        self.delay = delay
+        for key, fn in [("PG", archive), ("KAFKA", publish), ("LOKI", loki),
+                        ("QDRANT", vector_lookup)]:
+            if os.getenv("ROOTSENSE_"+key):
+                self.queues[key] = Queue(size)
+                self.stats[key] = dict(delivered=0, failed=0, retries=0, dropped=0)
+                worker = Thread(target=self.run, args=(key, fn), daemon=True)
+                self.threads.append(worker)
+                worker.start()
+
+    def count(self, key, field):
+        with self.guard:
+            self.stats[key][field] += 1
+
+    def status(self):
+        with self.guard:
+            return {key: dict(values, queued=self.queues[key].qsize())
+                    for key, values in self.stats.items()}
+
+    def emit(self, report):
+        for key, queue in self.queues.items():
             try:
-                fn(report)
-            except Exception as exc:
-                log.warning("Optional %s output failed (%s)",key,type(exc).__name__)
+                queue.put_nowait(report)
+            except Full:
+                self.count(key, "dropped")
+
+    def run(self, key, fn):
+        queue = self.queues[key]
+        while not self.stop.is_set():
+            try:
+                report = queue.get(timeout=.1)
+            except Empty:
+                continue
+            try:
+                for attempt in range(3):
+                    if self.stop.is_set():
+                        return
+                    try:
+                        hit = fn(report)
+                        if key == "QDRANT" and hit and not self.stop.is_set():
+                            self.enrich(report, hit)
+                        self.count(key, "delivered")
+                        break
+                    except Exception as exc:
+                        if attempt == 2:
+                            self.count(key, "failed")
+                            log.warning("%s delivery failed (%s)", key, type(exc).__name__)
+                        else:
+                            self.count(key, "retries")
+                            self.stop.wait(self.delay * 2**attempt)
+            finally:
+                queue.task_done()
+
+    def close(self):
+        self.stop.set()
+        for worker in self.threads:
+            worker.join(timeout=.15)
