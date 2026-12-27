@@ -37,7 +37,7 @@
     "mean_detect_seconds": 10.63,
     "first_correct_count": 151,
     "mean_first_correct_seconds": 10.66,
-    "mean_analysis_ms": 0.769,
+    "mean_analysis_ms": 1.151,
     "recommendations": 81,
     "mismatched": 0,
     "failures": [
@@ -126,7 +126,7 @@
     "mean_detect_seconds": 10.63,
     "first_correct_count": 150,
     "mean_first_correct_seconds": 10.67,
-    "mean_analysis_ms": 0.754,
+    "mean_analysis_ms": 1.365,
     "recommendations": 80,
     "mismatched": 0,
     "failures": [
@@ -228,7 +228,25 @@
         200
       ],
       "candidate": "checkout",
-      "peak_ms": 4.48
+      "threshold_ms": 200.0,
+      "attempts": [
+        {
+          "code": 200,
+          "peak_ms": 5.49,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 7.57,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 10.62,
+          "reason": "ok"
+        }
+      ],
+      "peak_ms": 10.62
     },
     {
       "target": "orders",
@@ -239,7 +257,25 @@
         200
       ],
       "candidate": "orders",
-      "peak_ms": 3.86
+      "threshold_ms": 200.0,
+      "attempts": [
+        {
+          "code": 200,
+          "peak_ms": 9.22,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 7.58,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 5.65,
+          "reason": "ok"
+        }
+      ],
+      "peak_ms": 9.22
     },
     {
       "target": "payment",
@@ -250,7 +286,25 @@
         200
       ],
       "candidate": "payment",
-      "peak_ms": 4.73
+      "threshold_ms": 200.0,
+      "attempts": [
+        {
+          "code": 200,
+          "peak_ms": 34.43,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 13.43,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 7.44,
+          "reason": "ok"
+        }
+      ],
+      "peak_ms": 34.43
     },
     {
       "target": "inventory",
@@ -261,7 +315,25 @@
         200
       ],
       "candidate": "inventory",
-      "peak_ms": 4.31
+      "threshold_ms": 200.0,
+      "attempts": [
+        {
+          "code": 200,
+          "peak_ms": 13.54,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 42.65,
+          "reason": "ok"
+        },
+        {
+          "code": 200,
+          "peak_ms": 17.21,
+          "reason": "ok"
+        }
+      ],
+      "peak_ms": 42.65
     }
   ]
 }

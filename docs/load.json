@@ -1,0 +1,28 @@
+[
+  {
+    "workers": 8,
+    "reports": 48,
+    "verified": 2,
+    "duplicate_conflicts": 2,
+    "elapsed_s": 0.598,
+    "analyze_p50_ms": 88.57,
+    "analyze_p95_ms": 154.61,
+    "probe_peaks_ms": [
+      79.53,
+      68.52
+    ]
+  },
+  {
+    "workers": 8,
+    "reports": 48,
+    "verified": 2,
+    "duplicate_conflicts": 2,
+    "elapsed_s": 1.367,
+    "analyze_p50_ms": 177.1,
+    "analyze_p95_ms": 469.48,
+    "probe_peaks_ms": [
+      167.53,
+      137.4
+    ]
+  }
+]

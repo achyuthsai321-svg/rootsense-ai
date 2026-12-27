@@ -57,7 +57,7 @@ The compiled bundle is included. With Node 22 installed, run **npm ci** and **np
 
 ## 5. Kubernetes and GitHub Actions
 
-The manual **Disposable Kubernetes smoke test** workflow creates a temporary kind cluster, loads the image, applies ops/kubernetes.yaml, waits for readiness and sends OTLP data. It needs no production credentials. The single-replica deployment uses emptyDir storage, which is lost with the pod. To inspect an equivalent local kind setup use these commands on a machine with Docker, kind and kubectl installed.
+The **Disposable Kubernetes smoke test** workflow creates a temporary kind cluster, loads the image, applies ops/kubernetes.yaml, waits for readiness and sends OTLP data. Each push also tests two rounds of concurrent API traffic through the ClusterIP service. See [recovery settings and test procedure](RELIABILITY.md). It needs no production credentials. The single-replica deployment uses emptyDir storage, which is lost with the pod. To inspect an equivalent local kind setup use these commands on a machine with Docker, kind and kubectl installed.
 
 ~~~bash
 kind create cluster --name rootsense-lab

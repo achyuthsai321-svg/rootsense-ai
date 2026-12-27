@@ -18,6 +18,8 @@ When checkout slows down, several services can report errors at once. RootSense 
 
 [Integration setup](docs/RUNBOOK.md) · [Release status](docs/STATUS.md) · [Offline replay](docs/demo.html) · [Architecture](docs/architecture.svg)
 
+[Recovery settings, outage tests and ranker decision](docs/RELIABILITY.md) · [GitHub Actions](https://github.com/achyuthsai321-svg/rootsense-ai/actions)
+
 ## Results at a glance
 
 On an eight-service topology withheld from training, the boosted model identified the injected service first in **149 of 160 synthetic incidents**. Logistic regression tied it. Under competing alerts and missing telemetry, top-1 performance dropped to **26 of 80**. The shortlist retained the target in **71 of 80** stress cases.
@@ -33,7 +35,7 @@ On an eight-service topology withheld from training, the boosted model identifie
 
 The last row uses independent public telemetry and known injection times. It cannot be compared directly with synthetic ranker results. [Inspect the individual predictions](docs/external.json).
 
-**19 tests passed** in a clean Python environment. Four HTTP recovery trials passed. The optional LangGraph workflow ran a local Qwen model on three controlled logs. [Review the model outputs](docs/agent-review.json), including an inconclusive audit on a worker crash.
+**27 tests passed twice** in a clean Python environment. Four HTTP recovery trials passed. The optional LangGraph workflow ran a local Qwen model on three controlled logs. [Review the model outputs](docs/agent-review.json), including an inconclusive audit on a worker crash.
 
 ## Try it in two minutes
 
@@ -65,14 +67,14 @@ python -m unittest -v
 python app.py
 ~~~
 
-Open [the console](http://127.0.0.1:8011) or [the API schema](http://127.0.0.1:8011/docs). Training happens at startup. Use one worker. Ctrl+C stops the app. Optional container route from the same folder is `docker compose up --build`. Stop with `docker compose down`. The compose volume retains the report database. The native installation is the tested path.
+Open [the console](http://127.0.0.1:8011) or [the API schema](http://127.0.0.1:8011/docs). Training happens at startup. Use one worker. Ctrl+C stops the app. Optional container route from the same folder is `docker compose up --build`. Stop with `docker compose down`. The compose volume retains the report database. Both the native installation and Docker Compose passed [validation](docs/STATUS.md).
 
 ### Demo script
 
 1. In **Checkout failures**, ledger reports a pool acquisition timeout. The change is 300 seconds old at the first breach. Orders and payment both have failed calls into ledger. The timestamp is a lead, not proof of causation.
 2. Select a caller. Compare its log and pressure with ledger. The recommendation stays tied to the highest-ranked service.
 3. Press **Start HTTP sandbox**. This is a separate experiment. Four loopback servers send actual HTTP requests. Inventory rejects calls with 503, orders and checkout propagate 502, and payment stays healthy. The servers share one Python process.
-4. Press **Approve sandbox recovery**. Only the leading candidate's capacity is restored. Three consecutive end-to-end probes must return 200 and all measured service times must stay below 200 ms. The dashboard retains the original evidence alongside the verification result.
+4. Press **Approve sandbox recovery**. Only the leading candidate's capacity is restored. Recovery needs three consecutive healthy probes within eight attempts by default. Every service in each qualifying probe must stay below 200 ms. [Configure the policy and inspect load tests](docs/RELIABILITY.md). The dashboard retains the original evidence alongside the verification result.
 5. Repeat the HTTP sandbox to see the previous verified incident retrieved by log similarity. Starting another replay discards the pending sandbox. Repeated and stale approvals return 409.
 
 ### Sandbox recovery in the running app
@@ -123,4 +125,4 @@ Evaluation overwrites docs/benchmark.json. The final command rebuilds the offlin
 
 The base app uses Python, scikit-learn, FastAPI and SQLite. The separate React and TypeScript history console is compiled into the app. The optional service stack adds PostgreSQL, Qdrant, Kafka, Prometheus, Grafana and Loki. The research scripts implement GraphSAGE, XGBoost, MLflow tracking and a two-role LangGraph workflow with Transformers.
 
-The service is a local, single-user prototype. Only the disposable sandbox supports recovery. Docker Compose and Kubernetes configurations passed static validation. Full cluster and GitHub-hosted execution remain unverified. See [verification boundaries](docs/STATUS.md) before interpreting the results.
+The service is a local, single-user prototype. Only the disposable sandbox supports recovery. The [Kubernetes workflow](https://github.com/achyuthsai321-svg/rootsense-ai/actions/workflows/cluster.yml) deploys to a disposable kind cluster on push. See [verification boundaries](docs/STATUS.md) before interpreting the results.

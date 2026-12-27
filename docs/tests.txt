@@ -19,8 +19,17 @@ test_invalid (test_release.Release.test_invalid) ... ok
 test_isolation (test_release.Release.test_isolation) ... ok
 test_localization_submission (test_release.Release.test_localization_submission) ... ok
 test_stream (test_release.Release.test_stream) ... ok
+test_faults_reset_streak (test_reliability.Verification.test_faults_reset_streak) ... ok
+test_invalid_configuration (test_reliability.Verification.test_invalid_configuration) ... ok
+test_sustained_slow_and_exact_limit (test_reliability.Verification.test_sustained_slow_and_exact_limit) ... ok
+test_transient_spike_resets_streak (test_reliability.Verification.test_transient_spike_resets_streak) ... ok
+test_bounded_queue (test_reliability.Workers.test_bounded_queue) ... ok
+test_late_vector_response_cannot_undo_repair (test_reliability.Workers.test_late_vector_response_cannot_undo_repair) ... ok
+test_outage_does_not_block_requests_or_other_workers (test_reliability.Workers.test_outage_does_not_block_requests_or_other_workers) ... ok
+test_retry_and_exhaustion (test_reliability.Workers.test_retry_and_exhaustion) ... LOKI delivery failed (OSError)
+ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.561s
+Ran 27 tests in 2.560s
 
 OK

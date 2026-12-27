@@ -47,5 +47,34 @@ jobs:
           curl --retry 20 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:8011/metrics
           docker compose -f compose.yaml -f compose.services.yaml exec -T rootsense python smoke_services.py
           docker compose -f compose.yaml -f compose.services.yaml exec -T rootsense python send_traces.py
+      - name: Confirm all four background workers deliver a fresh incident
+        shell: python
+        run: |
+          import json
+          import time
+          import urllib.request as http
+
+          def call(path, body=None):
+              req = http.Request("http://127.0.0.1:8011/api/"+path, data=body,
+                                 headers={"X-RootSense":"local"})
+              with http.urlopen(req, timeout=5) as response:
+                  return json.load(response)
+
+          def drained(minimum):
+              for _ in range(60):
+                  stats = call("integrations")
+                  assert set(stats) == {"PG", "KAFKA", "LOKI", "QDRANT"}
+                  if all(not s["queued"] and s["delivered"] >= minimum.get(k, 1)
+                         for k, s in stats.items()):
+                      return stats
+                  time.sleep(1)
+              raise AssertionError(stats)
+
+          before = drained({})
+          call("demo/pool", b"")
+          after = drained({k: s["delivered"]+1 for k, s in before.items()})
+          print(after)
+          assert all(s["failed"] == before[k]["failed"] and not s["dropped"]
+                     for k, s in after.items())
       - if: always()
         run: docker compose -f compose.yaml -f compose.services.yaml down -v
